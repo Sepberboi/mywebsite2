@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Oral Diagnosis Clinic II (คลินิกรังสี)</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  /* ธีมสี */
+  :root{
+    --purple:#6a0dad;
+    --purple-2:#5900b3;
+    --bg:#f4f0ff;
+    --card:#fff;
+    --muted:#7d6aa3;
+    --danger:#ff4d4f;
+    --ok:#2fbf71;
+  }
+
+  body.loaded #logo,
+  body.loaded #logoLogin {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  #logo:hover,
+  #logoLogin:hover {
+    transform: scale(1.1);
+  }
+
+  *{box-sizing:border-box;font-family:"Prompt",sans-serif}
+  body{
+    margin:0;
+    background:var(--bg);
+    display:flex;
+    justify-content:center;
+    align-items:center; /* ให้กล่องอยู่กลางหน้าจอแนวตั้งด้วย */
+    min-height:100vh;
+    padding:20px;
+  }
+
+  /* ของหน้าแอพหลัก */
+  .container{
+    width: 100%;;               /* ใช้พื้นที่ 3/4 ของหน้าจอ */
+    max-width:1200px;        /* แต่ไม่เกิน 1200px */
+    background:var(--card);
+    border-radius:16px;
+    padding:40px;
+    box-shadow:0 6px 30px rgba(106,13,173,0.15);
+    text-align:center;       /* ให้เนื้อหาภายในอยู่ตรงกลาง */
+  }
+
+  /* โลโก้เล็กลงและอยู่ตรงกลาง */
+  #logoImg{
+    width:150px;             /* ปรับขนาดโลโก้ได้ตามต้องการ */
+    height:auto;
+    display:block;
+    margin:0 auto 20px;      /* อยู่กลางแนวนอน + เว้นด้านล่าง */
+  }
+/*ของหน้าแรก*/
+  .container2{ 
+  width:100%;
+  max-width:500px;
+  background:var(--card);
+  border-radius:16px;
+  padding:40px;
+  box-shadow:0 6px 30px rgba(106,13,173,0.15);
+  text-align:center;
+}
+
+/* ✅ สไตล์ลิงก์แทนปุ่ม */
+.text-link{
+  font-size:14px;
+  color:var(--muted);
+  cursor:pointer;
+  text-decoration:underline;
+}
+.text-link:hover{
+  color:var(--purple);
+}
+
+  h1,h2,h3{color:var(--purple);margin:6px 0}
+  .center{text-align:center}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .col{flex:1;min-width:220px}
+  input,select,textarea,button{padding:8px;border-radius:8px;border:1px solid #e9defa;font-size:14px}
+  button{background:var(--purple);color:#fff;border:none;cursor:pointer}
+  button.secondary{background:#fff;color:var(--purple);border:1px solid #d7c2f6}
+  .panel{padding:12px;border-radius:10px;background:#fbf7ff;border:1px solid #efe5ff;margin-top:12px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .tab{padding:8px 10px;border-radius:10px;background:#f0eaff;color:var(--purple);cursor:pointer}
+  .tab.active{background:var(--purple);color:#fff}
+  .table{width:100%;border-collapse:collapse;margin-top:8px}
+  .table th,.table td{padding:8px;border-bottom:1px solid #eee;text-align:left}
+  .thumb{width:80px;height:60px;object-fit:cover;border-radius:6px;border:1px solid #ddd}
+  .badge{display:inline-block;padding:5px 8px;border-radius:10px;background:#f0eaff;color:var(--purple);font-weight:700}
+  .missing{background:var(--danger);color:#fff;padding:6px;border-radius:8px;font-weight:700}
+  .ok{background:var(--ok);color:#fff;padding:6px;border-radius:8px;font-weight:700}
+  .progress{height:14px;background:#f1e6ff;border-radius:8px;overflow:hidden}
+  .progress>i{display:block;height:100%;background:var(--purple);width:0%}
+  .small{font-size:13px;color:var(--muted)}
+  .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .logo-placeholder{width:20px;height:20px;display:block;margin:auto;object-fit:contain}
+  .note{font-size:13px;color:#666;margin-top:6px}
+  footer{font-size:13px;color:#666;text-align:center;margin-top:12px}
+
+  /* responsive */
+  @media (max-width:720px){
+    .row{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+
+
+<!--หน้าหลัก-->
+<div id="authScreen" class="container2">
+  <div class="center">
+    <img id="logoImg" src="https://i.postimg.cc/g26BhL28/logo-dental-hospital-CT.png">
+    <h1>Oral Diagnosis Clinic II (คลินิกรังสี)</h1>
+    <p class="small">ระบบส่งงานและประเมินฟิล์มรังสี</p>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <div class="col panel">
+        <input id="loginUser" placeholder="username / รหัสนิสิต" />
+        <div style="margin-top:8px"></div>
+        <input id="loginPass" type="password" placeholder="รหัสผ่าน" />
+        
+        <div style="margin-top:8px">
+          <button onclick="login()">เข้าสู่ระบบ</button>
+        </div>
+         <p class="note">หมายเหตุ: ระบบนี้เก็บข้อมูลในเบราว์เซอร์ (localStorage)</p>
+      </div>
+    </div>
+  </div>
+
+<!-- แอปหลัก -->
+<div id="app" class="container" style="display:none">
+  
+    <div class="row">
+      <div class="col">
+        <h2 id="title">ยินดีต้อนรับ</h2>
+        <div class="small" id="roleText"></div>
+      </div>
+      <div class="col" style="text-align:right">
+        <div class="controls">
+          <div id="attendanceSummary" class="small"></div>
+          <button class="secondary" onclick="goToSettings()" id="settingsBtn" style="display:none">ตั้งค่า</button>
+          
+          <button onclick="logout()">ออกจากระบบ</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs" id="mainTabs"></div>
+    <div id="contentArea"></div>
+    <footer>ระบบ: Oral Diagnosis Clinic II (คลินิกรังสี) — เก็บข้อมูลในเครื่อง</footer>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   ระบบโปรโตไทป์: Single-file index.html
+   - ภาษา: ไทยเป็นหลัก (คำศัพท์เฉพาะคงอังกฤษตามคำขอ)
+   - เก็บข้อมูลใน localStorage
+   - ใส่โลโก้: แก้ src ของ #logoImg (ดูคอมเมนต์ด้านบน)
+   - เกณฑ์คะแนน: ค่าเริ่มต้นตามเอกสารที่ให้มา (สามารถปรับได้ในหน้าผู้สอน)
+   ========================================================= */
+
+///// -- ข้อมูลจำลองฐานข้อมูล (localStorage) -- /////
+let users = JSON.parse(localStorage.getItem('od_users') || '[]'); // {username,password,fullName,role,year}
+let records = JSON.parse(localStorage.getItem('od_records') || '[]'); // clinic submissions, attendance
+let settings = JSON.parse(localStorage.getItem('od_settings') || '{}'); // weights, required tasks
+
+// ค่า default settings ตามเอกสาร (ใส่คอมเมนต์อธิบาย)
+if(!settings.weights){
+  /* 
+    เกณฑ์ตามเอกสาร:
+      1) คะแนนสอบ pre คลินิก = 5%
+      2) Attendance = 10% (ต้อง >=80% (>=12/15) ถึงมีสิทธิ์สอบ)
+      3) การฝึกปฏิบัติถ่ายภาพรังสี = 30% (มี sub-items ตามไฟล์)
+         - ถ่ายภาพรังสีช่องปาก (Intraoral images) = 10%
+         - ถ่ายภาพรังสีในช่องปาก (ภาพคุณภาพ/ภาวะ) = 7%
+         - การแปลภาพรังสี (Interpretation) = 13%
+      4) คะแนนสอบ post คลินิก = 5%
+    รวมเป็น 5 + 10 + 30 + 5 = 50% (เอกสารให้ส่วนต่างไว้สำหรับ 'งานคลินิกอื่นๆ' ซึ่งระบบนี้จะเพิ่มช่อง 'Clinical Work (other)' ให้ 
+    เพื่อให้สัดส่วนรวมเป็น 100% โดยตั้ง default ของส่วนที่เหลือเป็น 50% (ครอบคลุมงานอื่นที่ไม่แสดงในภาพ)
+    **ในหน้านี้ผู้สอนสามารถแก้ค่าน้ำหนักให้ตรงกับเกณฑ์จริงได้**
+  */
+  settings.weights = {
+    preTest:5,
+    attendance:10,
+    // radiology group broken down:
+    rad_intraoral_take:10,
+    rad_intraoral_quality:7,
+    rad_interpretation:13,
+    postTest:5,
+    clinical_other:50  // ส่วนที่เหลือของคะแนน (ตั้ง default เพื่อให้ sum = 100)
+  };
+  // รายการฟิล์มที่ต้องส่ง (required tasks) ตามที่ให้ไว้
+  settings.requiredTasks = ["Periapical","Bitewing","Occlusal","Panoramic","Ceph"];
+  // attendance threshold
+  settings.attendanceRequiredCount = 12; // >=12 จาก 15 for 80%
+  localStorage.setItem('od_settings', JSON.stringify(settings));
+}
+
+// ชื่อผู้ใช้ปัจจุบัน
+let currentUser = null;
+
+// เก็บข้อมูลลง storage
+function saveAll(){
+  localStorage.setItem('od_users', JSON.stringify(users));
+  localStorage.setItem('od_records', JSON.stringify(records));
+  localStorage.setItem('od_settings', JSON.stringify(settings));
+}
+
+// ---------- UI: Login/Register ----------
+function showLogin(){
+  document.getElementById('authScreen').style.display='block';
+  document.getElementById('app').style.display='none';
+}
+function showApp(){
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('app').style.display='block';
+}
+
+// Register
+function registerUser(){
+  const fullName = document.getElementById('regFullName').value.trim();
+  const username = document.getElementById('regUsername').value.trim();
+  const year = document.getElementById('regYear').value.trim();
+  const role = document.getElementById('regRole').value;
+  const pass = document.getElementById('regPass').value;
+  if(!fullName||!username||!pass) return alert('กรุณากรอกชื่อ, username, และรหัสผ่าน');
+  if(users.some(u=>u.username===username)) return alert('username นี้มีแล้ว');
+  users.push({username,password:pass,fullName,role,year});
+  saveAll();
+  alert('สมัครสมาชิกเรียบร้อย! โปรดเข้าสู่ระบบ');
+  document.getElementById('regFullName').value='';document.getElementById('regUsername').value='';document.getElementById('regPass').value='';
+}
+
+// Demo data
+function demoData(){
+  if(!confirm('สร้างข้อมูลตัวอย่างใน localStorage?')) return;
+  users = [
+    {username:'s001',password:'123',fullName:'น.ส. สุนิสา แซ่โค้ว',role:'student',year:'4'},
+    {username:'s002',password:'123',fullName:'นาย สมชาย ใจดี',role:'student',year:'4'},
+    {username:'t01',password:'teacher',fullName:'อ. ดร. วิทยา',role:'teacher',year:''}
+  ];
+  // some sample records (attendance & clinic submissions)
+  records = [
+    {id:genId(), username:'s001', type:'attendance', date:'2025-10-01', inTime:'08:10', outTime:'12:00', supervisor:'t01'},
+    {id:genId(), username:'s001', type:'clinic', clinicDate:'2025-10-02', dn:'DN1001', xrayType:'Periapical', images:[null], note:'ตำแหน่งดี', interprete:9, teacherScore:80, reviewed:true, teacherComment:'ดี'},
+    {id:genId(), username:'s002', type:'clinic', clinicDate:'2025-10-03', dn:'DN1002', xrayType:'Bitewing', images:[null], note:'ไม่ชัด', interprete:6, teacherScore:60, reviewed:true, teacherComment:'ถ่ายใหม่'}
+  ];
+  saveAll(); alert('โหลดตัวอย่างเรียบร้อย! ลองเข้าสู่ระบบ s001/123 หรือ t01/teacher');
+}
+
+// Login
+function login(){
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const user = users.find(x=>x.username===u && x.password===p);
+  if(!user) return alert('ไม่พบผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+  currentUser = user.username;
+  renderApp();
+}
+
+// Logout
+function logout(){
+  currentUser = null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('authScreen').style.display='block';
+}
+
+// ---------- Render App (tabs differ by role) ----------
+function renderApp(){
+  const me = users.find(u=>u.username===currentUser);
+  if(!me) return showLogin();
+  document.getElementById('title').innerText = `ระบบ: Oral Diagnosis Clinic II (คลินิกรังสี) — ยินดีต้อนรับ ${me.fullName}`;
+  document.getElementById('roleText').innerText = `${me.role==='teacher'?'อาจารย์ (Teacher)':'นิสิต (Student)'} ${me.year?(' — ชั้นปี '+me.year):''}`;
+  // show settings button only for teacher
+  document.getElementById('settingsBtn').style.display = me.role==='teacher' ? 'inline-block' : 'none';
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('app').style.display='block';
+  buildTabsForRole(me.role);
+  // attendance summary small
+  updateAttendanceSummary(me.username);
+}
+
+// build tabs
+function buildTabsForRole(role){
+  const tabs = document.getElementById('mainTabs'); tabs.innerHTML='';
+  const content = document.getElementById('contentArea'); content.innerHTML='';
+  if(role==='student'){
+    addTab('ส่งงานคลินิก (Upload X-ray)', studentSubmitUI);
+    addTab('ลงชื่อปฏิบัติงาน (Attendance)', studentAttendanceUI);
+    addTab('Dashboard / คะแนน', studentDashboardUI);
+  } else {
+    addTab('ตรวจงาน (Teacher Review)', teacherReviewUI);
+    addTab('รายชื่อนิสิต & คะแนนรวม', teacherStudentsUI);
+    addTab('ตั้งค่าเกณฑ์/รายการที่ต้องส่ง', teacherSettingsUI);
+  }
+  // open first
+  const tabEls = document.querySelectorAll('.tab'); if(tabEls.length) tabEls[0].click();
+}
+function addTab(title,fn){
+  const tabs=document.getElementById('mainTabs');
+  const el=document.createElement('div'); el.className='tab'; el.innerText=title;
+  el.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active'); document.getElementById('contentArea').innerHTML='';
+    fn();
+  };
+  tabs.appendChild(el);
+}
+
+/* =========================================================
+   STUDENT: Submit clinic (upload images), My submissions
+   ========================================================= */
+function studentSubmitUI(){
+  const html = `
+    <div class="panel">
+      <h3>ส่งงานคลินิก / แนบฟิล์ม (X-ray upload)</h3>
+      <div class="small">กรอก DN, เลือกประเภทฟิล์ม, แนบภาพ (jpg/png). ส่งแล้วรออาจารย์ตรวจและให้คะแนน</div>
+      วันที่: <input type="date" id="subDate" /><br/>
+      DN: <input id="subDN" placeholder="เช่น DN1234" /><br/>
+      ประเภทฟิล์ม: 
+      <select id="subType">
+        <option>Periapical</option>
+        <option>Bitewing</option>
+        <option>Occlusal</option>
+        <option>Panoramic</option>
+        <option>Ceph</option>
+        <option>Other</option>
+      </select><br/>
+      หมายเหตุ: <textarea id="subNote"></textarea><br/>
+      แนบภาพ (สามารถแนบหลายภาพ): <input type="file" id="subFiles" accept="image/*" multiple /><br/>
+      <div style="margin-top:8px">
+        <button onclick="submitClinic()">บันทึกและส่งให้อาจารย์ตรวจ</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>ผลงานที่ส่งแล้ว</h3>
+      <div id="mySubmissions"></div>
+    </div>
+  `;
+  document.getElementById('contentArea').innerHTML = html;
+  loadMySubmissions();
+}
+function submitClinic(){
+  const clinicDate = document.getElementById('subDate').value;
+  const dn = document.getElementById('subDN').value.trim();
+  const xrayType = document.getElementById('subType').value;
+  const note = document.getElementById('subNote').value;
+  const files = document.getElementById('subFiles').files;
+  if(!clinicDate||!dn||!xrayType) return alert('กรุณากรอกวันที่ DN และประเภทฟิล์ม');
+  if(!files || files.length===0) return alert('กรุณาเลือกไฟล์อย่างน้อย 1 รูป');
+  // read files as data URLs (store in records.images array)
+  const fileArr = Array.from(files);
+  const readers = fileArr.map(f => new Promise((res,rej)=>{
+    const r = new FileReader();
+    r.onload = e => res(e.target.result);
+    r.onerror = e => rej(e);
+    r.readAsDataURL(f);
+  }));
+  Promise.all(readers).then(dataUrls=>{
+    const rec = {
+      id: genId(),
+      username: currentUser,
+      type: 'clinic',
+      clinicDate,
+      dn,
+      xrayType,
+      images: dataUrls,
+      note,
+      interprete: 0, // student may fill interpretation score
+      teacherScore: null,
+      reviewed: false,
+      teacherComment: ''
+    };
+    records.push(rec); saveAll();
+    alert('ส่งเรียบร้อยแล้ว — รออาจารย์ตรวจ');
+    // reset form
+    document.getElementById('subDN').value=''; document.getElementById('subNote').value=''; document.getElementById('subFiles').value='';
+    loadMySubmissions(); updateAttendanceSummary(currentUser);
+  }).catch(err=>alert('เกิดข้อผิดพลาดอ่านไฟล์'));
+}
+function loadMySubmissions(){
+  const area = document.getElementById('mySubmissions');
+  if(!area) return;
+  const my = records.filter(r=>r.username===currentUser && r.type==='clinic').sort((a,b)=>b.clinicDate.localeCompare(a.clinicDate));
+  if(my.length===0){ area.innerHTML='<div class="small">ยังไม่มีผลงานที่ส่ง</div>'; return; }
+  let html = '<table class="table"><thead><tr><th>วันที่</th><th>DN</th><th>ประเภท</th><th>รูป</th><th>สถานะ</th><th>คะแนน</th></tr></thead><tbody>';
+  my.forEach(r=>{
+    const thumb = r.images && r.images.length ? `<img src="${r.images[0]}" class="thumb" onclick="window.open('${r.images[0]}')">` : '-';
+    html += `<tr><td>${r.clinicDate}</td><td>${r.dn}</td><td>${r.xrayType}</td><td>${thumb}</td><td>${r.reviewed?'<span class="ok">ตรวจแล้ว</span>':'<span class="missing">รอตรวจ</span>'}</td><td>${r.teacherScore!==null?r.teacherScore:'-'}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  area.innerHTML = html;
+}
+
+/* =========================================================
+   STUDENT: Attendance
+   ========================================================= */
+function studentAttendanceUI(){
+  const html = `
+    <div class="panel">
+      <h3>ลงชื่อปฏิบัติงาน (Attendance)</h3>
+      วันที่: <input type="date" id="attDate" /> เวลาเข้า: <input type="time" id="attIn" /> เวลาออก: <input type="time" id="attOut" /><br/>
+      อาจารย์ผู้ควบคุม: <input id="attSup" placeholder="ชื่ออาจารย์" /><br/>
+      <div style="margin-top:8px"><button onclick="saveAttendance()">บันทึกลงชื่อ</button></div>
+      <div class="note">หมายเหตุ: นิสิตต้องลงปฏิบัติงานอย่างน้อย ${settings.attendanceRequiredCount} ครั้ง (80%) เพื่อมีสิทธิ์สอบ</div>
+    </div>
+    <div class="panel">
+      <h3>ประวัติลงชื่อ</h3>
+      <div id="attHistory"></div>
+    </div>
+  `;
+  document.getElementById('contentArea').innerHTML = html;
+  loadAttendance();
+}
+function saveAttendance(){
+  const date = document.getElementById('attDate').value;
+  const inTime = document.getElementById('attIn').value;
+  const outTime = document.getElementById('attOut').value;
+  const sup = document.getElementById('attSup').value.trim();
+  if(!date||!inTime||!outTime||!sup) return alert('กรอกข้อมูลให้ครบ');
+  records.push({id:genId(), username:currentUser, type:'attendance', date, inTime, outTime, supervisor:sup});
+  saveAll(); alert('บันทึกลงชื่อเรียบร้อย');
+  document.getElementById('attDate').value='';document.getElementById('attIn').value='';document.getElementById('attOut').value='';document.getElementById('attSup').value='';
+  loadAttendance(); updateAttendanceSummary(currentUser);
+}
+function loadAttendance(){
+  const el = document.getElementById('attHistory');
+  if(!el) return;
+  const my = records.filter(r=>r.username===currentUser && r.type==='attendance').sort((a,b)=>b.date.localeCompare(a.date));
+  if(my.length===0){ el.innerHTML='<div class="small">ยังไม่มีการลงชื่อ</div>'; return; }
+  let html = '<table class="table"><thead><tr><th>วันที่</th><th>เวลาเข้า</th><th>เวลาออก</th><th>อาจารย์</th></tr></thead><tbody>';
+  my.forEach(r=> html += `<tr><td>${r.date}</td><td>${r.inTime}</td><td>${r.outTime}</td><td>${r.supervisor}</td></tr>`);
+  html += '</tbody></table>';
+  el.innerHTML = html;
+}
+
+/* =========================================================
+   STUDENT: Dashboard & Ranking
+   ========================================================= */
+function studentDashboardUI(){
+  const html = `
+    <div class="panel">
+      <h3>Dashboard ของฉัน</h3>
+      <div class="row">
+        <div class="col">
+          <p>คะแนนรวม: <b id="myTotal">0</b>% &nbsp; เกรด: <b id="myGrade">-</b></p>
+          <div class="small">สถานะการเข้าเรียน: <span id="myAttendanceStatus"></span></div>
+          <div style="margin-top:8px">รายการที่ยังขาด: <div id="myMissing"></div></div>
+          <div style="margin-top:8px">
+            <div class="progress"><i id="myProgressBar" style="width:0%"></i></div>
+          </div>
+        </div>
+        <div class="col">
+          
+          <div id="leaderboardArea"></div>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('contentArea').innerHTML = html;
+  renderStudentDashboard();
+}
+
+
+
+function renderStudentDashboard(){
+  const totals = computeScoresForAll();
+  const me = totals.scoresByUser[currentUser] || {total:0, breakdown:{}};
+  document.getElementById('myTotal').innerText = me.total.toFixed(2);
+  document.getElementById('myGrade').innerText = scoreToGrade(me.total);
+  // attendance status
+  const attCount = records.filter(r=>r.username===currentUser && r.type==='attendance').length;
+  const attReq = settings.attendanceRequiredCount;
+  document.getElementById('myAttendanceStatus').innerHTML = attCount>=attReq? `<span class="ok">${attCount} / ${attReq} (ผ่าน)</span>` : `<span class="missing">${attCount} / ${attReq} (ยังไม่ถึง 80%)</span>`;
+  // missing tasks
+  const required = settings.requiredTasks || [];
+  const myTypes = [...new Set(records.filter(r=>r.username===currentUser && r.type==='clinic').map(x=>x.xrayType))];
+  const missing = required.filter(t=>!myTypes.includes(t));
+  const missingDiv = document.getElementById('myMissing');
+  missingDiv.innerHTML = missing.length? `<div class="missing">${missing.join(', ')}</div>` : `<div class="ok">ส่งครบ</div>`;
+  // progress bar
+  const pct = me.total; document.getElementById('myProgressBar').style.width = pct+'%';
+  // leaderboard
+  renderLeaderboard();
+}
+
+/* =========================================================
+   TEACHER: Review submissions, grade, comment, delete
+   ========================================================= */
+function teacherReviewUI(){
+  const html = `
+    <div class="panel">
+      <h3>ตรวจงานนิสิต (Teacher Review)</h3>
+      <div class="small">คลิกที่นิสิตเพื่อดูผลงานและให้คะแนน</div>
+      <div id="teacherStudentList"></div>
+      <div id="teacherReviewArea" style="margin-top:12px"></div>
+    </div>
+  `;
+  document.getElementById('contentArea').innerHTML = html;
+  loadTeacherStudentList();
+}
+function loadTeacherStudentList(){
+  const students = users.filter(u=>u.role==='student');
+  const area = document.getElementById('teacherStudentList');
+  if(students.length===0){ area.innerHTML = '<div class="small">ยังไม่มีนิสิต</div>'; return; }
+  let html = '<div class="row">';
+  students.forEach(s=>{
+    html += `<div class="col panel"><b>${s.fullName}</b><div class="small">${s.username} — ${s.year||'-'}</div><div style="margin-top:8px"><button onclick="openStudentReview('${s.username}')">ดูผลงาน</button></div></div>`;
+  });
+  html += '</div>';
+  area.innerHTML = html;
+}
+function openStudentReview(username){
+  const area = document.getElementById('teacherReviewArea');
+  const subs = records.filter(r=>r.username===username && r.type==='clinic').sort((a,b)=>b.clinicDate.localeCompare(a.clinicDate));
+  const attCount = records.filter(r=>r.username===username && r.type==='attendance').length;
+  let html = `<h4>ผลงานของ ${username}</h4><div class="small">ลงชื่อ: ${attCount} ครั้ง</div>`;
+  if(subs.length===0){ html += '<div class="small">ยังไม่มีผลงาน</div>'; area.innerHTML = html; return; }
+  html += `<table class="table"><thead><tr><th>วันที่</th><th>DN</th><th>ประเภท</th><th>รูป</th><th>สถานะ</th><th>คะแนน</th><th>จัดการ</th></tr></thead><tbody>`;
+  subs.forEach((r,idx)=>{
+    const thumb = r.images && r.images.length ? `<img src="${r.images[0]}" class="thumb" onclick="window.open('${r.images[0]}')">` : '-';
+    html += `<tr>
+      <td>${r.clinicDate}</td>
+      <td>${r.dn}</td>
+      <td>${r.xrayType}</td>
+      <td>${thumb}</td>
+      <td>${r.reviewed?'<span class="ok">ตรวจแล้ว</span>':'<span class="missing">รอตรวจ</span>'}</td>
+      <td>${r.teacherScore!==null?r.teacherScore:'-'}</td>
+      <td>
+        <button onclick="openGradeModal('${username}', ${idx})">ให้คะแนน</button>
+        <button onclick="deleteSubmission('${username}',${idx})" style="margin-left:6px">ลบ</button>
+      </td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  area.innerHTML = html;
+}
+function openGradeModal(username, idx){
+  const subs = records.filter(r=>r.username===username && r.type==='clinic').sort((a,b)=>b.clinicDate.localeCompare(a.clinicDate));
+  const r = subs[idx];
+  if(!r) return alert('ไม่พบรายการ');
+  // build modal-like section
+  const html = `
+    <div class="panel">
+      <h4>ให้คะแนน: ${username} — ${r.xrayType} (${r.clinicDate})</h4>
+      <div class="row">
+        <div class="col">
+          ${r.images && r.images.length ? r.images.map(img=>`<img src="${img}" style="max-width:100%;display:block;margin-bottom:8px;border-radius:6px" onclick="window.open('${img}')">`).join('') : 'ไม่มีรูป'}
+        </div>
+        <div class="col">
+          <div>DN: <b>${r.dn}</b></div>
+          <div>ประเภท: <b>${r.xrayType}</b></div>
+          <div style="margin-top:8px">คะแนนที่ให้ (0-100): <input type="number" id="gradeInput" min="0" max="100" value="${r.teacherScore!==null?r.teacherScore:70}"></div>
+          <div style="margin-top:8px">คอมเมนต์: <textarea id="gradeComment">${r.teacherComment||''}</textarea></div>
+          <div style="margin-top:8px">
+            <button onclick="saveGrade('${username}', ${idx})">บันทึกคะแนน</button>
+            <button class="secondary" onclick="teacherReviewUI()" style="margin-left:8px">ยกเลิก</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('teacherReviewArea').innerHTML = html;
+}
+function saveGrade(username, idx){
+  const subsSorted = records.filter(r=>r.username===username && r.type==='clinic').sort((a,b)=>b.clinicDate.localeCompare(a.clinicDate));
+  const r = subsSorted[idx];
+  if(!r) return alert('ไม่พบรายการ');
+  const newScore = Number(document.getElementById('gradeInput').value);
+  const comment = document.getElementById('gradeComment').value;
+  // find original index
+  const origIndex = records.findIndex(rr=>rr.id === r.id);
+  if(origIndex===-1) return alert('error finding record');
+  records[origIndex].teacherScore = newScore;
+  records[origIndex].teacherComment = comment;
+  records[origIndex].reviewed = true;
+  saveAll(); alert('บันทึกคะแนนเรียบร้อย');
+  teacherReviewUI();
+}
+function deleteSubmission(username, idx){
+  if(!confirm('ต้องการลบ submission นี้หรือไม่?')) return;
+  const subsSorted = records.filter(r=>r.username===username && r.type==='clinic').sort((a,b)=>b.clinicDate.localeCompare(a.clinicDate));
+  const r = subsSorted[idx];
+  const origIndex = records.findIndex(rr=>rr.id === r.id);
+  if(origIndex!==-1) records.splice(origIndex,1);
+  saveAll(); teacherReviewUI();
+}
+
+/* =========================================================
+   TEACHER: Students list & scores
+   ========================================================= */
+function teacherStudentsUI(){
+  const html = `<div class="panel"><h3>รายชื่อนิสิต & สรุปคะแนน</h3><div id="studentsSummary"></div></div>`;
+  document.getElementById('contentArea').innerHTML = html;
+  renderStudentsSummary();
+}
+function renderStudentsSummary(){
+  const area = document.getElementById('studentsSummary');
+  const studs = users.filter(u=>u.role==='student');
+  if(studs.length===0){ area.innerHTML='<div class="small">ยังไม่มีนิสิต</div>'; return; }
+  const totals = computeScoresForAll();
+  let html = '<table class="table"><thead><tr><th>username</th><th>ชื่อ</th><th>ชั้นปี</th><th>ลงชื่อ</th><th>ผลงาน</th><th>คะแนนรวม</th></tr></thead><tbody>';
+  studs.forEach(s=>{
+    const att = records.filter(r=>r.username===s.username && r.type==='attendance').length;
+    const works = records.filter(r=>r.username===s.username && r.type==='clinic').length;
+    const tot = totals.scoresByUser[s.username] ? totals.scoresByUser[s.username].total.toFixed(2) : '0.00';
+    html += `<tr><td>${s.username}</td><td>${s.fullName}</td><td>${s.year||'-'}</td><td>${att}</td><td>${works}</td><td>${tot}%</td></tr>`;
+  });
+  html += '</tbody></table>';
+  area.innerHTML = html;
+}
+
+/* =========================================================
+   TEACHER: Settings (weights & required tasks)
+   ========================================================= */
+function teacherSettingsUI(){
+  const w = settings.weights;
+  const html = `
+    <div class="panel">
+      <h3>ตั้งค่าเกณฑ์คะแนน (Weights) & รายการฟิล์มที่ต้องส่ง</h3>
+      <div class="small">ค่าพื้นฐานถูกตั้งตามเอกสารที่ให้มา (ดูคอมเมนต์ในโค้ด). ปรับได้ที่นี่</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <div style="flex:1">Pre-test (คะแนนสอบ pre) %<input id="w_pre" type="number" value="${w.preTest}"></div>
+        <div style="flex:1">Attendance %<input id="w_att" type="number" value="${w.attendance}"></div>
+        <div style="flex:1">Rad_Intraoral_take %<input id="w_r1" type="number" value="${w.rad_intraoral_take}"></div>
+        <div style="flex:1">Rad_Intraoral_quality %<input id="w_r2" type="number" value="${w.rad_intraoral_quality}"></div>
+        <div style="flex:1">Rad_Interpretation %<input id="w_r3" type="number" value="${w.rad_interpretation}"></div>
+        <div style="flex:1">Post-test %<input id="w_post" type="number" value="${w.postTest}"></div>
+        <div style="flex:1">Clinical Other %<input id="w_other" type="number" value="${w.clinical_other}"></div>
+      </div>
+      <div style="margin-top:10px">
+        รายการฟิล์มที่ต้องส่ง (comma separated):<br/>
+        <input id="reqTasks" value="${(settings.requiredTasks||[]).join(',')}" style="width:100%"/>
+      </div>
+      <div style="margin-top:10px"><button onclick="saveSettings()">บันทึกการตั้งค่า</button></div>
+      <div class="note">** หมายเหตุ: ค่า default ถูกตั้งตามเอกสารที่ส่ง (pre 5%, attendance 10%, ส่วน radiology แบ่งเป็น 10/7/13 ตามภาพ, post 5% และส่วนอื่นๆ ตั้งเป็น 50% เพื่อให้รวม = 100)</div>
+    </div>
+  `;
+  document.getElementById('contentArea').innerHTML = html;
+}
+function saveSettings(){
+  settings.weights.preTest = Number(document.getElementById('w_pre').value);
+  settings.weights.attendance = Number(document.getElementById('w_att').value);
+  settings.weights.rad_intraoral_take = Number(document.getElementById('w_r1').value);
+  settings.weights.rad_intraoral_quality = Number(document.getElementById('w_r2').value);
+  settings.weights.rad_interpretation = Number(document.getElementById('w_r3').value);
+  settings.weights.postTest = Number(document.getElementById('w_post').value);
+  settings.weights.clinical_other = Number(document.getElementById('w_other').value);
+  settings.requiredTasks = document.getElementById('reqTasks').value.split(',').map(s=>s.trim()).filter(Boolean);
+  saveAll(); alert('บันทึกการตั้งค่าเรียบร้อย');
+  renderApp();
+}
+
+/* =========================================================
+   Leaderboard & compute scores
+   ========================================================= */
+function renderLeaderboard(){
+  const area = document.getElementById('leaderboardArea') || document.getElementById('leaderboardArea');
+  if(!area) return;
+  const totals = computeScoresForAll();
+  const arr = Object.entries(totals.scoresByUser).map(([u,v])=>({username:u,total:v.total,name:(users.find(x=>x.username===u)||{}).fullName||u}));
+  arr.sort((a,b)=>b.total-a.total);
+  if(arr.length===0){ area.innerHTML='<div class="small">ยังไม่มีคะแนน</div>'; return; }
+  let html = '<div>';
+  arr.forEach((r,i)=> html += `<div style="display:flex;justify-content:space-between;padding:6px;border-radius:6px;background:#fff;margin-bottom:6px"><div>${i+1}. ${r.name} (${r.username})</div><div><b>${r.total.toFixed(2)}%</b></div></div>`);
+  html += '</div>';
+  area.innerHTML = html;
+}
+
+// Compute scores for all students based on settings and records
+function computeScoresForAll(){
+  const studs = users.filter(u=>u.role==='student').map(u=>u.username);
+  const w = settings.weights;
+  const attendanceFullCount = 15; // ขยาย: full attendance is 15 ครั้ง
+  const scoresByUser = {};
+  studs.forEach(u=>{
+    // attendance score
+    const attCount = records.filter(r=>r.username===u && r.type==='attendance').length;
+    const attendanceScore = Math.min(attCount/attendanceFullCount,1) * w.attendance;
+
+    // radiology: we consider teacherScore of clinic submissions as 0-100 mapped to weights for types
+    const clinics = records.filter(r=>r.username===u && r.type==='clinic' && r.teacherScore!==null);
+    const typeBuckets = {IntraoralTake:[], IntraoralQuality:[], Interpretation:[]};
+    clinics.forEach(c=>{
+      const sc = Number(c.teacherScore);
+      // map by type: periapical/bitewing/occlusal => intraoral take/quality
+      if(['Periapical','Bitewing','Occlusal'].includes(c.xrayType)){
+        typeBuckets.IntraoralTake.push(sc); typeBuckets.IntraoralQuality.push(sc);
+      } else if(['Panoramic','Ceph'].includes(c.xrayType)){
+        // panoramic/ceph counted as interpretation/radiology quality as well
+        typeBuckets.Interpretation.push(sc);
+      } else {
+        // other -> treat as interpretation
+        typeBuckets.Interpretation.push(sc);
+      }
+    });
+    const avg = arr => arr.length? arr.reduce((a,b)=>a+b,0)/arr.length : 0;
+    const avgTake = avg(typeBuckets.IntraoralTake);
+    const avgQuality = avg(typeBuckets.IntraoralQuality);
+    const avgInterp = avg(typeBuckets.Interpretation);
+
+    const scoreTake = (avgTake/100) * w.rad_intraoral_take;
+    const scoreQuality = (avgQuality/100) * w.rad_intraoral_quality;
+    const scoreInterp = (avgInterp/100) * w.rad_interpretation;
+
+    // pre/post test: check records for pseudo records type 'pretest'/'posttest' (not implemented UI)
+    // For now, if teacher wants to set pre/post values, they can add a record with type 'pretest'/'posttest' and teacherScore
+    const pre = records.filter(r=>r.username===u && r.type==='pretest').map(x=>x.teacherScore).filter(x=>x!=null);
+    const post = records.filter(r=>r.username===u && r.type==='posttest').map(x=>x.teacherScore).filter(x=>x!=null);
+    const preScore = pre.length? (pre.reduce((a,b)=>a+b,0)/pre.length)/100 * w.preTest : 0;
+    const postScore = post.length? (post.reduce((a,b)=>a+b,0)/post.length)/100 * w.postTest : 0;
+
+    // other clinical work not broken down (teacher may enter scores in 'clinical_other' records)
+    const other = records.filter(r=>r.username===u && r.type==='clinical_other' && r.teacherScore!=null).map(x=>x.teacherScore);
+    const otherScore = other.length ? (other.reduce((a,b)=>a+b,0)/other.length)/100 * w.clinical_other : 0;
+
+    const total = attendanceScore + scoreTake + scoreQuality + scoreInterp + preScore + postScore + otherScore;
+    scoresByUser[u] = { total: total, breakdown: {attendanceScore, scoreTake, scoreQuality, scoreInterp, preScore, postScore, otherScore} };
+  });
+  return { scoresByUser };
+
+}
+
+/* =========================================================
+   small utilities
+   ========================================================= */
+function genId(){ return 'id'+Math.random().toString(36).slice(2,9); }
+
+// update small summary (attendance) top-right
+function updateAttendanceSummary(username){
+  const el = document.getElementById('attendanceSummary');
+  if(!el) return;
+  const name = users.find(u=>u.username===username)?.fullName || '';
+  const attCount = records.filter(r=>r.username===username && r.type==='attendance').length;
+  el.innerText = `ลงชื่อ: ${attCount} ครั้ง`;
+}
+
+// render leaderboard on demand
+function renderLeaderboard(){
+  const el = document.getElementById('leaderboardArea');
+  if(el) {
+    const totals = computeScoresForAll();
+    const arr = Object.entries(totals.scoresByUser).map(([u,v])=>({u,total:v.total,name:(users.find(x=>x.username===u)||{}).fullName||u}));
+    arr.sort((a,b)=>b.total-a.total);
+    let html = '<div>';
+    arr.forEach((r,i)=> html += `<div style="display:flex;justify-content:space-between;padding:6px;border-radius:6px;background:#fff;margin-bottom:6px">${i+1}. ${r.name} <b>${r.total.toFixed(2)}%</b></div>`);
+    html += '</div>';
+    el.innerHTML = html;
+  }
+  // also render teacher summary if open
+  const studentsSummary = document.getElementById('studentsSummary');
+  if(studentsSummary) renderStudentsSummary();
+}
+
+/* =========================================================
+   helpers for loading logo (user will replace src)
+   ========================================================= */
+(function loadLogoPlaceholder(){
+  // If you want to show logo on page load, set logoImg.src = 'path_to_your_logo.png' or a remote URL.
+  // Example: document.getElementById('logoImg').src = 'logo.png';
+  // Keep it empty here - user will replace with their own PNG (transparent recommended).
+  const logo = document.getElementById('logoImg');
+  // LOGO CONFIG:
+  // >>> REPLACE BELOW WITH YOUR LOGO PATH OR URL <<<
+  // logo.src = 'path/to/your/logo.png';
+  // If you set a src above, the image will appear in the login screen.
+  if(logo.src) logo.style.display = 'block';
+})();
+
+/* =========================================================
+   On page load: if user already logged in (localStorage), keep or show login
+   ========================================================= */
+(function init(){
+  // try to keep last logged user? For privacy, not auto-login. Just show login.
+  showLogin();
+})();
+</script>
+<script>
+  window.addEventListener('load', () => {
+    document.body.classList.add('loaded');
+  });
+</script>
+</body>
+</html> 
